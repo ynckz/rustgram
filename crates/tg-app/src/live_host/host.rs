@@ -1142,6 +1142,8 @@ fn configure_account_workspace_from_tdata(
     }
     ws.live_session()
         .set_platform_translation_live(core_settings.use_platform_translation);
+    ws.live_session()
+        .set_freshgram_settings_live(core_settings.freshgram.clone());
 
     let settings_backend = Box::new(ws.live_session().handle());
     {
@@ -1334,6 +1336,7 @@ impl LiveActivePhase {
                     if let Some(entry) = self.host.account(slot) {
                         let live = entry.workspace.live_session();
                         live.set_platform_translation_live(core.use_platform_translation);
+                        live.set_freshgram_settings_live(core.freshgram.clone());
                     }
                 }
             }

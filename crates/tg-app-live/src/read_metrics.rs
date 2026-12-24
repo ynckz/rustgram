@@ -18,6 +18,9 @@ pub fn send_read_metrics_live(
     if metrics.is_empty() {
         return Ok(true);
     }
+    if !live.freshgram_settings().ghost.sends_read_messages() {
+        return Ok(false);
+    }
     let Some(input_peer) = live.input_peer(peer_id) else {
         return Err("Peer not found in session for reportReadMetrics.".to_owned());
     };

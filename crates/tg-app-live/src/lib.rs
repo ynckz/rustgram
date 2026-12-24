@@ -127,6 +127,8 @@ mod tests_existing_pages;
 #[cfg(test)]
 mod tests_first_open;
 #[cfg(test)]
+mod tests_freshgram;
+#[cfg(test)]
 mod tests_fu7a_pts_pagination;
 #[cfg(test)]
 mod tests_history_clear_ticks;

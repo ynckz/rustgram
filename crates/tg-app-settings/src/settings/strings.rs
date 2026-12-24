@@ -42,6 +42,8 @@ pub const SEARCH_ENTRY_ADVANCED_TITLE: &str = "Connection, Proxy, Storage & Syst
 pub const SEARCH_ENTRY_CALLS_TITLE: &str = "Speakers, Microphone, Camera & Calls";
 pub const SEARCH_ENTRY_POWER_TITLE: &str = "Animations & Power Saving";
 pub const SEARCH_ENTRY_LANGUAGE_TITLE: &str = "Interface Language & Translation";
+pub const FRESHGRAM_TITLE: &str = "freshGram";
+pub const SEARCH_ENTRY_FRESHGRAM_TITLE: &str = "Ghost Mode, Streamer Mode & Media Privacy";
 
 /// Information / profile sub-editor Rustgram copy.
 pub const CHANGE_PROFILE_PHOTO_TOOLTIP: &str = "Change profile photo";

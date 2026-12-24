@@ -19,6 +19,7 @@ pub mod experimental;
 pub mod faq_suggestions;
 pub mod folder_links;
 pub mod folders;
+pub mod freshgram;
 pub mod information;
 pub mod language;
 pub mod local_passcode;
@@ -67,6 +68,7 @@ use codes::{DebugOptions, SecretCodeAction, SecretCodeTracker};
 use experimental::{ExperimentalSettingsState, render_experimental_section};
 use faq_suggestions::FaqSuggestionsState;
 use folders::{FoldersState, render_folders_section};
+use freshgram::{FreshGramSettingsState, render_freshgram_section};
 use information::{InformationState, render_information_section};
 use language::{LanguageState, render_language_section};
 use local_passcode::{
@@ -159,6 +161,8 @@ pub enum SettingsSection {
     Shortcuts,
     /// Experimental Settings (`settings_experimental.cpp`).
     Experimental,
+    /// freshGram extras: ghost mode, streamer mode, metadata stripping and local protection.
+    FreshGram,
 }
 
 impl SettingsSection {
@@ -184,6 +188,7 @@ impl SettingsSection {
             Self::Language => "Language",
             Self::Shortcuts => "Keyboard Shortcuts",
             Self::Experimental => "Experimental settings",
+            Self::FreshGram => "freshGram",
         }
     }
 
@@ -209,6 +214,7 @@ impl SettingsSection {
             Self::Language => tr::lng_settings_language(),
             Self::Shortcuts => "Keyboard Shortcuts".to_owned(),
             Self::Experimental => tr::lng_settings_experimental(),
+            Self::FreshGram => "freshGram".to_owned(),
         }
     }
 
@@ -284,6 +290,8 @@ pub struct SettingsController {
     pub shortcuts: ShortcutsSettingsState,
     /// Experimental settings UI state (`settings_experimental.cpp`).
     pub experimental: ExperimentalSettingsState,
+    /// freshGram extras UI state.
+    pub freshgram: FreshGramSettingsState,
     /// Cached FAQ suggestions (`settings_faq_suggestions.cpp`).
     pub faq_suggestions: FaqSuggestionsState,
     /// Recent Settings searches (`settings_recent_searches.cpp`).
@@ -343,6 +351,7 @@ impl SettingsController {
             language: LanguageState::new(initial_lang),
             shortcuts: ShortcutsSettingsState::default(),
             experimental: ExperimentalSettingsState::default(),
+            freshgram: FreshGramSettingsState::default(),
             faq_suggestions: FaqSuggestionsState::new(),
             recent_searches: RecentSettingsSearches::new(),
         }
@@ -938,6 +947,14 @@ impl SettingsController {
                                     pending_toast = render_experimental_section(
                                         ui,
                                         &mut self.experimental,
+                                        &mut self.core_settings,
+                                        &colors,
+                                    );
+                                }
+                                SettingsSection::FreshGram => {
+                                    pending_toast = render_freshgram_section(
+                                        ui,
+                                        &mut self.freshgram,
                                         &mut self.core_settings,
                                         &colors,
                                     );

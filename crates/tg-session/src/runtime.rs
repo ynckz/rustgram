@@ -489,6 +489,8 @@ pub struct SessionRuntime<C: RpcClient + Clone + 'static = MtprotoRpc> {
     session_events_tx: broadcast::Sender<SessionEvent>,
     initial_events_rx: Mutex<Option<broadcast::Receiver<SessionEvent>>>,
     ready: Arc<AtomicBool>,
+    /// Set while ghost mode suppresses `account.updateStatus` presence packets.
+    presence_suppressed: Arc<AtomicBool>,
     _marker: std::marker::PhantomData<C>,
 }
 
@@ -594,6 +596,7 @@ impl<C: RpcClient + Clone + 'static> SessionRuntime<C> {
         let (cmd_tx, cmd_rx) = mpsc::unbounded_channel();
         let (session_events_tx, initial_events_rx) = broadcast::channel(SESSION_EVENTS_CAPACITY);
         let ready = Arc::new(AtomicBool::new(false));
+        let presence_suppressed = Arc::new(AtomicBool::new(false));
 
         let updates_rx = {
             let _guard = handle.enter();
@@ -631,6 +634,7 @@ impl<C: RpcClient + Clone + 'static> SessionRuntime<C> {
             in_flight_kinds: HashMap::new(),
             history_requests: HashSet::new(),
             ping_in_flight: false,
+            presence_suppressed: Arc::clone(&presence_suppressed),
             mutations: VecDeque::new(),
             mutation_task: None,
             active_send: None,
@@ -650,8 +654,22 @@ impl<C: RpcClient + Clone + 'static> SessionRuntime<C> {
             session_events_tx,
             initial_events_rx: Mutex::new(Some(initial_events_rx)),
             ready,
+            presence_suppressed,
             _marker: std::marker::PhantomData,
         })
+    }
+
+    /// Enables or disables online/offline presence packets (`account.updateStatus`), e.g. while
+    /// freshGram ghost mode hides the user's online status.
+    pub fn set_presence_suppressed(&self, suppressed: bool) {
+        self.presence_suppressed
+            .store(suppressed, Ordering::Release);
+    }
+
+    /// Returns whether presence packets are currently suppressed.
+    #[must_use]
+    pub fn presence_suppressed(&self) -> bool {
+        self.presence_suppressed.load(Ordering::Acquire)
     }
 
     /// Borrows the underlying RPC client.
@@ -1489,6 +1507,8 @@ struct SessionActor<C: RpcClient> {
     /// deduplication): a repeated request answers `Ok(None)`.
     history_requests: HashSet<HistoryKey>,
     ping_in_flight: bool,
+    /// Set while ghost mode suppresses `account.updateStatus` presence packets.
+    presence_suppressed: Arc<AtomicBool>,
     /// Sends, edits and deletes run one at a time in the order they were asked for, beside the
     /// loop, so the server sees them in the same order as before.
     mutations: VecDeque<Mutation>,
@@ -2293,6 +2313,15 @@ impl<C: RpcClient + Clone + 'static> SessionActor<C> {
                 idle_ms,
                 reply,
             } => {
+                if self.presence_suppressed.load(Ordering::Acquire) {
+                    let _ = reply.send(Ok(PresenceUpdateResult {
+                        sent: false,
+                        online: false,
+                        next_update_in_ms: tg_api::DEFAULT_OFFLINE_IDLE_TIMEOUT_MS,
+                        idle_finish_check_ms: None,
+                    }));
+                    return;
+                }
                 let now_ms = self.now_ms();
                 let last_non_idle_ms = now_ms.saturating_sub(idle_ms);
                 let (presence, send) =
@@ -3204,7 +3233,8 @@ impl<C: RpcClient + Clone + 'static> SessionActor<C> {
         let now = Instant::now();
         // Match `Updates::isQuitPrevent` (`api/api_updates.cpp:1088-1095`):
         // if last sent presence was online, send `account.updateStatus(offline: true)` before quitting.
-        if self.updates.is_quit_prevent() {
+        // Ghost mode must not leak an offline packet either.
+        if !self.presence_suppressed.load(Ordering::Acquire) && self.updates.is_quit_prevent() {
             let _ = self.updates.update_online(&self.rpc, false).await;
         }
         if self.draft_manager.is_quit_prevent() {

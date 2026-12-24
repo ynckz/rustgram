@@ -1309,7 +1309,8 @@ impl StoriesBackend for LiveSession {
                     }
                 }
                 StoriesAction::ReadStories { peer_id, max_id } => {
-                    if let Some(input_peer) = self.resolve_story_input_peer(peer_id)
+                    if self.freshgram_settings().ghost.sends_read_stories()
+                        && let Some(input_peer) = self.resolve_story_input_peer(peer_id)
                         && let Err(err) =
                             self.invoke_stories_rpc(build_read_stories(input_peer, max_id))
                     {

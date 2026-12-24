@@ -5803,7 +5803,6 @@ dependencies = [
  "ed25519-dalek",
  "eframe",
  "egui",
- "egui-wgpu",
  "egui_kittest",
  "ico",
  "image",
@@ -5844,6 +5843,7 @@ dependencies = [
  "tg-stats",
  "tg-storage",
  "tg-stories",
+ "tg-test-support",
  "tg-text",
  "tg-tgw",
  "tg-theme",
@@ -5943,6 +5943,7 @@ dependencies = [
  "tg-media",
  "tg-platform",
  "tg-session",
+ "tg-test-support",
  "tg-text",
  "tg-tgw",
  "tg-theme",
@@ -5984,6 +5985,7 @@ dependencies = [
  "tg-payments",
  "tg-platform",
  "tg-stats",
+ "tg-test-support",
  "tg-text",
  "tg-theme",
  "tg-tl",
@@ -6077,6 +6079,7 @@ dependencies = [
  "tg-platform",
  "tg-storage",
  "tg-stories",
+ "tg-test-support",
  "tg-text",
  "tg-tgw",
  "tg-theme",
@@ -6122,6 +6125,7 @@ dependencies = [
  "tg-lang",
  "tg-lottie",
  "tg-platform",
+ "tg-test-support",
  "tg-text",
  "tg-theme",
  "tg-tl",
@@ -6171,6 +6175,7 @@ dependencies = [
  "tg-session",
  "tg-stats",
  "tg-stories",
+ "tg-test-support",
  "tg-text",
  "tg-tgw",
  "tg-theme",
@@ -6555,6 +6560,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tg-test-support"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-wgpu",
+ "egui_kittest",
+ "image",
+]
+
+[[package]]
 name = "tg-text"
 version = "0.1.0"
 dependencies = [
@@ -6643,6 +6658,7 @@ dependencies = [
  "tg-emoji",
  "tg-lottie",
  "tg-style",
+ "tg-test-support",
  "tg-text",
  "tg-theme",
  "tg-video",

@@ -15,6 +15,7 @@
 
 pub mod crash_reports;
 pub mod domain;
+pub mod freshgram;
 pub mod globals;
 pub mod launcher;
 pub mod local_url;
@@ -35,6 +36,7 @@ pub use domain::{
     Account, AccountSession, Domain, DomainError, DomainStorage, DomainStorageError, Environment,
     LoadedDomainState, MAX_ACCOUNTS, MemoryDomainStorage, PREMIUM_MAX_ACCOUNTS, StartResult,
 };
+pub use freshgram::{FreshGramSettings, GhostModeSettings, MetadataSettings, StreamerSettings};
 pub use globals::{
     GlobalConfig, LaunchMode, LayoutDirection, Platform, SCALE_ALWAYS_ALLOW_MAX, SCALE_AUTO,
     SCALE_DEFAULT, SCALE_MAX, SCALE_MIN, check_scale,

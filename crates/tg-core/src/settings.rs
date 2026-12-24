@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use thiserror::Error;
 
+use crate::freshgram::FreshGramSettings;
 use crate::settings_proxy::{ProxySettingsError, SettingsProxy};
 use tg_storage::qdatastream::{DataStreamError, QDataStreamReader, QDataStreamWriter, QtColor};
 
@@ -961,6 +962,9 @@ const PREF_KEY_EXPERIMENTAL_OPTIONS: &[u8] = b"__tgfork_experimental_options";
 /// Reserved `_prefs` key storing recent Settings search entry IDs (`Settings::RecentSearches`)
 /// without altering tdesktop's `Core::Settings` wire field ordering.
 const PREF_KEY_RECENT_SETTINGS_SEARCHES: &[u8] = b"__tgfork_recent_settings_searches";
+/// Reserved `_prefs` key storing freshGram-specific settings (`FreshGramSettings`) without
+/// altering tdesktop's `Core::Settings` wire field ordering.
+const PREF_KEY_FRESHGRAM: &[u8] = b"__tgfork_freshgram";
 
 /// Full application settings (`Core::Settings` in `core/core_settings.h` / `.cpp`).
 #[derive(Debug, Clone, PartialEq)]
@@ -1227,6 +1231,9 @@ pub struct CoreSettings {
     pub experimental_options: BTreeMap<String, bool>,
     /// Persisted recent Settings search entry IDs (`Settings::RecentSearches` in `settings_recent_searches.cpp`).
     pub recent_settings_searches: Vec<String>,
+    /// freshGram-specific settings: ghost mode, streamer mode, metadata stripping, fake-passcode
+    /// guard and local pins.
+    pub freshgram: FreshGramSettings,
     /// Generic key-value preference store (`_prefs`).
     pub prefs: BTreeMap<Vec<u8>, Vec<u8>>,
 }
@@ -1367,6 +1374,7 @@ impl CoreSettings {
             autoplay: AutoplaySettings::default(),
             experimental_options: BTreeMap::new(),
             recent_settings_searches: Vec::new(),
+            freshgram: FreshGramSettings::default(),
             prefs: BTreeMap::new(),
         }
     }
@@ -1511,6 +1519,7 @@ impl CoreSettings {
         self.recent_emoji_preload.clear();
         self.emoji_variants.clear();
         self.accounts_order.clear();
+        self.freshgram = FreshGramSettings::default();
     }
 
     /// Serializes all fields in the exact `QDataStream` big-endian layout of
@@ -1735,6 +1744,11 @@ impl CoreSettings {
             serialized_prefs.insert(PREF_KEY_RECENT_SETTINGS_SEARCHES.to_vec(), rw.into_bytes());
         } else {
             serialized_prefs.remove(PREF_KEY_RECENT_SETTINGS_SEARCHES);
+        }
+        if !self.freshgram.is_default() {
+            serialized_prefs.insert(PREF_KEY_FRESHGRAM.to_vec(), self.freshgram.serialize());
+        } else {
+            serialized_prefs.remove(PREF_KEY_FRESHGRAM);
         }
 
         w.write_u32(serialized_prefs.len() as u32);
@@ -2578,6 +2592,11 @@ impl CoreSettings {
                     self.recent_settings_searches = parsed;
                 }
             }
+            if let Some(fg_bytes) = prefs.remove(PREF_KEY_FRESHGRAM)
+                && let Some(parsed) = FreshGramSettings::deserialize(&fg_bytes)
+            {
+                self.freshgram = parsed;
+            }
             self.prefs = prefs;
         }
         self.media_grid_zoom_step = media_grid_zoom_step;
@@ -3060,5 +3079,34 @@ mod tests {
                 .windows(PREF_KEY_AUTOPLAY.len())
                 .any(|w| w == PREF_KEY_AUTOPLAY)
         );
+        assert!(
+            !default_bytes
+                .windows(PREF_KEY_FRESHGRAM.len())
+                .any(|w| w == PREF_KEY_FRESHGRAM)
+        );
+    }
+
+    #[test]
+    fn freshgram_settings_round_trip_through_reserved_pref_without_leaking() {
+        let mut s = CoreSettings::new();
+        s.freshgram.ghost.enabled = true;
+        s.freshgram.ghost.send_read_messages = true;
+        s.freshgram.streamer.enabled = true;
+        s.freshgram.metadata.strip_metadata = true;
+        s.freshgram.wipe_after_failed_attempts = 7;
+        s.freshgram.local_pins = vec![-1001234567890, 42];
+
+        let bytes = s.serialize();
+        let mut decoded = CoreSettings::new();
+        decoded
+            .add_from_serialized(&bytes, TDESKTOP_COMPAT_VERSION)
+            .unwrap();
+        assert_eq!(decoded.freshgram, s.freshgram);
+        assert!(decoded.prefs.is_empty());
+        assert_eq!(decoded.serialize(), bytes);
+
+        // Logout clears per-account freshGram prefs.
+        decoded.reset_on_last_logout();
+        assert_eq!(decoded.freshgram, FreshGramSettings::default());
     }
 }

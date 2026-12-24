@@ -174,6 +174,14 @@ pub const SEARCH_INDEX: &[SettingsSearchEntry] = &[
         target: SettingsSection::Language,
         icon: SettingsIconKind::Language,
     },
+    SettingsSearchEntry {
+        id: "freshgram",
+        title: strings::SEARCH_ENTRY_FRESHGRAM_TITLE,
+        section_name: strings::FRESHGRAM_TITLE,
+        keywords: "freshgram ghost mode stealth streamer mode hide names photos usernames phone ids capture metadata exif strip random filenames wipe passcode attempts",
+        target: SettingsSection::FreshGram,
+        icon: SettingsIconKind::Privacy,
+    },
 ];
 
 /// Finds a [`SettingsSearchEntry`] by its stable `id`.
@@ -660,7 +668,7 @@ pub fn render_main_settings_page_with_extras(
     ui.add_space(SETTINGS_LIST_SKIP);
 
     // 3. Main Settings sections (`BuildSectionButtons` in `settings_main.cpp`).
-    let sections: [(String, SettingsIconKind, SettingsSection, Option<&str>); 9] = [
+    let sections: [(String, SettingsIconKind, SettingsSection, Option<&str>); 10] = [
         (
             tr::lng_settings_my_account(),
             SettingsIconKind::Account,
@@ -714,6 +722,12 @@ pub fn render_main_settings_page_with_extras(
             SettingsIconKind::Language,
             SettingsSection::Language,
             Some(active_language_name),
+        ),
+        (
+            strings::FRESHGRAM_TITLE.to_owned(),
+            SettingsIconKind::Privacy,
+            SettingsSection::FreshGram,
+            None,
         ),
     ];
 

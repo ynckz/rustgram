@@ -170,6 +170,9 @@ pub(super) struct LiveSessionCache {
     pub(super) dismissed_contact_banners: HashSet<PeerId>,
     pending_chat_opens: VecDeque<PendingChatOpen>,
     next_random_id: u64,
+    /// freshGram-specific switches pushed from `CoreSettings::freshgram` (ghost mode, streamer
+    /// mode, metadata stripping, local pins).
+    pub(super) freshgram: tg_core::FreshGramSettings,
 }
 
 impl LiveSessionCache {
@@ -233,6 +236,7 @@ impl LiveSessionCache {
             dismissed_contact_banners: HashSet::new(),
             pending_chat_opens: VecDeque::new(),
             next_random_id: 1,
+            freshgram: tg_core::FreshGramSettings::default(),
         }
     }
 
@@ -448,6 +452,39 @@ impl LiveSession {
         crate::engagement::attach_engagement_listener(&live);
         crate::contacts_extras::spawn_periodic_contact_statuses_task(&live);
         live
+    }
+
+    /// Pushes freshGram-specific settings from `CoreSettings::freshgram` into this session.
+    pub fn set_freshgram_settings_live(&self, settings: tg_core::FreshGramSettings) {
+        let changed = if let Ok(mut c) = self.cache.lock() {
+            if c.freshgram != settings {
+                c.freshgram = settings;
+                true
+            } else {
+                false
+            }
+        } else {
+            false
+        };
+        if changed {
+            self.sync_ghost_controls(&self.freshgram_settings());
+            self.bridge.state().notify_ui();
+        }
+    }
+
+    /// Returns the freshGram settings snapshot currently applied to this session.
+    #[must_use]
+    pub fn freshgram_settings(&self) -> tg_core::FreshGramSettings {
+        self.cache
+            .lock()
+            .map(|c| c.freshgram.clone())
+            .unwrap_or_default()
+    }
+
+    /// Forwards the ghost-mode switches that live inside the session runtime (presence packets).
+    fn sync_ghost_controls(&self, settings: &tg_core::FreshGramSettings) {
+        let suppress_online = !settings.ghost.sends_online_packets();
+        self.runtime.set_presence_suppressed(suppress_online);
     }
 
     /// Returns the live cloud language pack controller for this session.
@@ -3519,14 +3556,17 @@ impl HistoryBackend for LiveSession {
                 s.read_inbox_till_local(data_peer, data_max);
             }
         });
-        let rt = Arc::clone(&self.runtime);
-        self.ui_rpc.push(async move {
-            if let Err(err) =
-                with_rpc_timeout(LIVE_RPC_TIMEOUT, rt.mark_read(data_peer, data_max, true)).await
-            {
-                debug!(peer = data_peer.0, error = %err, "mark_read failed");
-            }
-        });
+        if self.freshgram_settings().ghost.sends_read_messages() {
+            let rt = Arc::clone(&self.runtime);
+            self.ui_rpc.push(async move {
+                if let Err(err) =
+                    with_rpc_timeout(LIVE_RPC_TIMEOUT, rt.mark_read(data_peer, data_max, true))
+                        .await
+                {
+                    debug!(peer = data_peer.0, error = %err, "mark_read failed");
+                }
+            });
+        }
         self.bridge.state().notify_ui();
     }
 
@@ -3534,7 +3574,19 @@ impl HistoryBackend for LiveSession {
         // `Api::SendProgressManager` sends `messages.setTyping` without anyone waiting for it;
         // the queue keeps a cancel behind the typing it cancels.
         let data_peer = to_data_peer(peer_id);
+        let ghost = self.freshgram_settings().ghost;
         if let Some(kind) = history_typing_to_send_progress(action) {
+            let allowed = match kind {
+                tg_api::SendProgressKind::UploadVideo
+                | tg_api::SendProgressKind::UploadVoice
+                | tg_api::SendProgressKind::UploadRound
+                | tg_api::SendProgressKind::UploadPhoto
+                | tg_api::SendProgressKind::UploadFile => ghost.sends_upload_progress(),
+                _ => ghost.sends_typing(),
+            };
+            if !allowed {
+                return;
+            }
             let rt = Arc::clone(&self.runtime);
             self.ui_rpc.push(async move {
                 let _ =
@@ -3542,6 +3594,9 @@ impl HistoryBackend for LiveSession {
                         .await;
             });
         } else if let Some(input_peer) = self.input_peer(peer_id) {
+            if !ghost.sends_typing() {
+                return;
+            }
             let rpc = self.runtime.rpc().clone();
             let req = tl_fns::messages::SetTyping {
                 peer: input_peer,

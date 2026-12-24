@@ -510,14 +510,16 @@ pub fn stop_streamed_draft_live(
     let Some(input_peer) = live.input_peer(peer_id) else {
         return Err("Peer not found in session.".to_owned());
     };
-    let req = tl_fns::messages::SetTyping {
-        peer: input_peer,
-        top_msg_id: top_msg_id.map(|m| m.0),
-        action: tl_enums::SendMessageAction::SendMessageStopDraftAction(
-            tl_types::SendMessageStopDraftAction { random_id },
-        ),
-    };
-    let _ = live.invoke_rpc(req)?;
+    if live.freshgram_settings().ghost.sends_typing() {
+        let req = tl_fns::messages::SetTyping {
+            peer: input_peer,
+            top_msg_id: top_msg_id.map(|m| m.0),
+            action: tl_enums::SendMessageAction::SendMessageStopDraftAction(
+                tl_types::SendMessageStopDraftAction { random_id },
+            ),
+        };
+        let _ = live.invoke_rpc(req)?;
+    }
     if let Ok(mut guard) = state.lock()
         && let Some(drafts) = guard.streamed_drafts.get_mut(&peer_id)
     {
@@ -585,6 +587,9 @@ pub fn report_read_metrics_live_at(
     metrics: Vec<FinalizedReadMetric>,
     now_ms: u64,
 ) {
+    if !live.freshgram_settings().ghost.sends_read_messages() {
+        return;
+    }
     let state = state_for_live(live);
     if let Ok(mut guard) = state.lock() {
         guard.read_metrics_batcher.add(peer_id, metrics, now_ms);
@@ -633,6 +638,9 @@ pub fn send_emoji_interaction_live(
     if bunch.interactions.is_empty() {
         return Ok(());
     }
+    if !live.freshgram_settings().ghost.sends_typing() {
+        return Ok(());
+    }
     let Some(input_peer) = live.input_peer(peer_id) else {
         return Err("Peer not found in session.".to_owned());
     };
@@ -659,6 +667,9 @@ pub fn send_emoji_interaction_seen_live(
     peer_id: PeerId,
     emoticon: &str,
 ) -> Result<(), String> {
+    if !live.freshgram_settings().ghost.sends_typing() {
+        return Ok(());
+    }
     let Some(input_peer) = live.input_peer(peer_id) else {
         return Err("Peer not found in session.".to_owned());
     };
