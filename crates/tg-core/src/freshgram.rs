@@ -162,21 +162,12 @@ impl StreamerSettings {
 }
 
 /// Metadata sanitation applied to outgoing media (`ayu/utils/strip_metadata`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct MetadataSettings {
     /// Strip EXIF/GPS and other container metadata before uploading.
     pub strip_metadata: bool,
     /// Replace the original file name with a random one before uploading.
     pub randomize_filenames: bool,
-}
-
-impl Default for MetadataSettings {
-    fn default() -> Self {
-        Self {
-            strip_metadata: false,
-            randomize_filenames: false,
-        }
-    }
 }
 
 /// All freshGram-specific settings for one account workspace.
