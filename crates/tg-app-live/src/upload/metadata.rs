@@ -598,9 +598,11 @@ fn walk_mp4_boxes(
         };
         let next = header.start + header.size;
         let inner = header.start + header.header;
-        if header.kind == *b"udta" || header.kind == *b"meta" || header.kind == *b"XMP_" {
-            blank_box(data, &header);
-        } else if depth == 0 && header.kind == *b"uuid" {
+        if header.kind == *b"udta"
+            || header.kind == *b"meta"
+            || header.kind == *b"XMP_"
+            || (depth == 0 && header.kind == *b"uuid")
+        {
             blank_box(data, &header);
         } else if header.kind == *b"mvhd" || header.kind == *b"tkhd" || header.kind == *b"mdhd" {
             zero_box_times(data, &header);
