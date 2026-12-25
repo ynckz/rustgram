@@ -363,12 +363,12 @@ fn render_wipe_attempts_row(ui: &mut Ui, attempts: &mut u32, colors: &dyn Colors
 
     let minus = ui.interact(
         minus_rect,
-        ui.scope_id().with("freshgram_wipe_minus"),
+        ui.make_persistent_id("freshgram_wipe_minus"),
         Sense::click(),
     );
     let plus = ui.interact(
         plus_rect,
-        ui.scope_id().with("freshgram_wipe_plus"),
+        ui.make_persistent_id("freshgram_wipe_plus"),
         Sense::click(),
     );
 
