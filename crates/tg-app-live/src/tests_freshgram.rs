@@ -9,7 +9,7 @@ use tg_app_core::stand_in::types::{MsgId, PeerId};
 use tg_core::{FreshGramSettings, GhostModeSettings};
 use tg_data::{PeerId as DataPeerId, UserId as DataUserId};
 use tg_tl::types as tl_types;
-use tg_tl::{enums as tl_enums, functions as tl_fns};
+use tg_tl::{Identifiable, Serializable, enums as tl_enums, functions as tl_fns};
 
 use super::tests_reply_targets::{PEER_ID, build_live, tl_message, tl_user_peer};
 use crate::LiveSession;

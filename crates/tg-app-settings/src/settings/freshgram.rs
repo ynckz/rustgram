@@ -438,7 +438,7 @@ mod tests {
 
     #[test]
     fn max_wipe_attempts_is_sane() {
-        assert!(MAX_WIPE_AFTER_FAILED_ATTEMPTS >= 5);
-        assert!(MAX_WIPE_AFTER_FAILED_ATTEMPTS <= 100);
+        const { assert!(MAX_WIPE_AFTER_FAILED_ATTEMPTS >= 5) };
+        const { assert!(MAX_WIPE_AFTER_FAILED_ATTEMPTS <= 100) };
     }
 }
