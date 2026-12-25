@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="assets/icon.svg" width="96" height="96" alt="Rustgram">
+<img src="assets/icon.svg" width="96" height="96" alt="Sloprustgram">
 
-# Rustgram
+# Sloprustgram
 
-**A Telegram desktop client written entirely in Rust.**
+**A Telegram desktop client written entirely in Rust (slopped).**
 
 From the MTProto protocol and its encryption up to every screen of the interface — no TDLib, no Qt, no C++.
 
@@ -13,27 +13,27 @@ From the MTProto protocol and its encryption up to every screen of the interface
 ![Rust](https://img.shields.io/badge/Rust-2024%20edition-orange)
 ![API layer](https://img.shields.io/badge/Telegram%20API-layer%20233-2CA5E0)
 ![Status](https://img.shields.io/badge/status-pre--release-yellow)
-[![CI](https://github.com/murmaider227/rustgram/actions/workflows/ci.yml/badge.svg)](https://github.com/murmaider227/rustgram/actions/workflows/ci.yml)
+[![CI](https://github.com/ynckz/sloprustgram/actions/workflows/ci.yml/badge.svg)](https://github.com/ynckz/sloprustgram/actions/workflows/ci.yml)
 [![Coverage](https://codecov.io/gh/murmaider227/rustgram/graph/badge.svg)](https://codecov.io/gh/murmaider227/rustgram)
 
-<img src="assets/screenshots/main.png" alt="Rustgram main window" width="860">
+<img src="assets/screenshots/main.png" alt="Sloprustgram main window" width="860">
 
 </div>
 
 ---
 
-## What is Rustgram?
+## What is Sloprustgram?
 
-Rustgram is a full Telegram client for Windows, written from scratch in Rust as a faithful port of
+Sloprustgram is a full Telegram client for Windows, written from scratch in Rust as a faithful port of
 [Telegram Desktop](https://github.com/telegramdesktop/tdesktop). To our knowledge it is the first
 complete Telegram client in which **everything is Rust**: the MTProto 2.0 network protocol, the
 cryptography, the update and sync engine, local storage and the entire user interface.
 
 Other Rust Telegram apps wrap [TDLib](https://github.com/tdlib/td), Telegram's C++ library, and
-only add a UI on top. Rustgram does not: it speaks the Telegram protocol itself, and its behaviour is
+only add a UI on top. Sloprustgram does not: it speaks the Telegram protocol itself, and its behaviour is
 checked line by line against Telegram Desktop.
 
-> **Status: pre-release.** Rustgram is under active development and not yet ready for daily use.
+> **Status: pre-release.** Sloprustgram is under active development and not yet ready for daily use.
 > Read [Project status](#project-status) before you try it with a real account.
 
 [Code signing policy](#code-signing-policy) · [Privacy](docs/PRIVACY.md)
@@ -72,28 +72,6 @@ checked line by line against Telegram Desktop.
 Implemented means the code and its tests exist; most of it has not yet been used day to day on
 Telegram's production servers.
 
-## Performance
-
-Rustgram 0.1.0-alpha.2 measured against Telegram Desktop 7.4.6 on 2026-11-26 on one Windows 11 PC
-(Ryzen 7 9700X, 31 GiB RAM), both clients on Telegram's test servers with the same test account;
-medians of 5 runs. Method, raw runs and what was not measured: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
-
-| Metric | Telegram Desktop 7.4.6 | Rustgram |
-|---|---:|---:|
-| Start → first window | 771 ms | **368 ms** |
-| Start → chat list ready | 1568 ms | **847 ms** |
-| Open a chat → history ready | 217 ms | **38 ms** |
-| Private memory after start | 311.3 MiB | **117.7 MiB** |
-| Working set after start | 285.8 MiB | **140.5 MiB** |
-| Start → first window, no account | 1232 ms* | **272 ms** |
-| Idle private memory, no account | 288.1 MiB* | **92.8 MiB** |
-
-\* Telegram Desktop's no-account numbers are from 2026-11-25 (same version): without an account it
-connects to the production servers, which these test runs do not use.
-
-The test account has two chats, so scrolling and memory with many chats were not measured against
-Telegram Desktop yet.
-
 ## Project status
 
 | | |
@@ -119,15 +97,15 @@ Every Telegram client needs its own API credentials. Get an `api_id` and `api_ha
 [guide](https://core.telegram.org/api/obtaining_api_id)) and provide them at build or run time:
 
 ```powershell
-$env:RUSTGRAM_API_ID = "12345"
-$env:RUSTGRAM_API_HASH = "0123456789abcdef0123456789abcdef"
+$env:SLOPRUSTGRAM_API_ID = "12345"
+$env:SLOPRUSTGRAM_API_HASH = "0123456789abcdef0123456789abcdef"
 ```
 
 ### Build and run
 
 ```powershell
-git clone https://github.com/murmaider227/rustgram.git
-cd rustgram
+git clone https://github.com/ynckz/sloprustgram.git
+cd sloprustgram
 cargo run --release -p tg-app
 ```
 
@@ -182,14 +160,14 @@ Release builds are made only by the [release workflow](.github/workflows/release
 tagged commit of this repository and published as a draft that a maintainer reviews before release. Each release
 lists the SHA-256 of every file in `SHA256SUMS.txt`. Pre-releases are not Authenticode-signed yet, so Windows
 SmartScreen may warn when you run the installer. Update packages (`.tupdate`) are signed with the project's
-Ed25519 update key, and Rustgram installs an update only after verifying that signature. Details:
+Ed25519 update key, and Sloprustgram installs an update only after verifying that signature. Details:
 [CODE_SIGNING.md](CODE_SIGNING.md).
 
 Every release file also carries a GitHub build provenance attestation, which proves it was built by this
 repository's release workflow from the tagged commit. Check a download with the GitHub CLI:
 
 ```sh
-gh attestation verify rustgram-<version>-win-x64-portable.zip -R murmaider227/rustgram
+gh attestation verify Sloprustgram-<version>-win-x64-portable.zip -R ynckz/Sloprustgram
 ```
 
 The `.exe` and `.zip` files of each published release are scanned on VirusTotal; the report links are added to the
@@ -197,7 +175,7 @@ release notes.
 
 ## Privacy
 
-Rustgram has no servers of its own and collects no analytics or telemetry. See the
+Sloprustgram has no servers of its own and collects no analytics or telemetry. See the
 [privacy policy](docs/PRIVACY.md).
 
 ## Contributing
@@ -211,19 +189,19 @@ To report a security issue, see [SECURITY.md](SECURITY.md).
 
 ## License
 
-Rustgram is a port of Telegram Desktop and is licensed under the
+Sloprustgram is a port of Telegram Desktop and is licensed under the
 [GNU General Public License v3.0 or later](LICENSE), with the OpenSSL exception, like Telegram
 Desktop itself. See [LEGAL](LEGAL) for the full notice.
 
 ### Third-party: emoji images
 
 The emoji images in `crates/tg-emoji/assets/` are taken from Telegram Desktop's repository, which draws them from
-Apple's "Apple Color Emoji" font, so Rustgram's emoji look the same as Telegram Desktop's. They are not covered by the
-GPL and the Rustgram authors do not license them. See [LICENSE-EMOJI](crates/tg-emoji/LICENSE-EMOJI). The
+Apple's "Apple Color Emoji" font, so Sloprustgram's emoji look the same as Telegram Desktop's. They are not covered by the
+GPL and the Sloprustgram authors do not license them. See [LICENSE-EMOJI](crates/tg-emoji/LICENSE-EMOJI). The
 Apache-2.0 Noto Emoji set can replace them if needed.
 
 ## Disclaimer
 
-Rustgram is an independent, unofficial client. It is not affiliated with, endorsed by or connected to
+Sloprustgram is an independent, unofficial client. It is not affiliated with, endorsed by or connected to
 Telegram FZ-LLC or Telegram Messenger Inc. "Telegram" is a trademark of its respective owner. Use of
 the Telegram API is subject to the [Telegram API Terms of Service](https://core.telegram.org/api/terms).
