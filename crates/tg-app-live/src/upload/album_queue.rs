@@ -106,6 +106,11 @@ impl LiveSession {
             };
         }
 
+        let metadata_settings = self.freshgram_settings().metadata;
+        for item in &mut items {
+            super::metadata::sanitize_outgoing_media(&mut item.media, metadata_settings);
+        }
+
         let input_peer = resolve_input_peer_sync(self, peer_id)
             .ok_or_else(|| "Peer not found in session.".to_owned())?;
         let send_as = options

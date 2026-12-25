@@ -362,6 +362,7 @@ pub struct AlbumUploadItem {
 }
 
 mod album_queue;
+mod metadata;
 
 // ============================================================================
 // Per-session state registry (keeps LiveSession struct untouched for clean merges)
@@ -2166,10 +2167,11 @@ impl LiveSession {
     fn prepare_media_send(
         &self,
         peer_id: PeerId,
-        media: OutgoingMedia,
+        mut media: OutgoingMedia,
         options: &SendMediaOptions,
         cancel: CancelToken,
     ) -> Result<PreparedMediaSend, String> {
+        metadata::sanitize_outgoing_media(&mut media, self.freshgram_settings().metadata);
         let input_peer = resolve_input_peer_sync(self, peer_id)
             .ok_or_else(|| "Peer not found in session.".to_owned())?;
         let send_as = options
@@ -2313,6 +2315,11 @@ impl LiveSession {
             let sent =
                 self.send_uploaded_media_with_cancel(peer_id, item.media, single_opts, cancel)?;
             return Ok(vec![sent]);
+        }
+
+        let metadata_settings = self.freshgram_settings().metadata;
+        for item in &mut items {
+            metadata::sanitize_outgoing_media(&mut item.media, metadata_settings);
         }
 
         let input_peer = resolve_input_peer_sync(self, peer_id)
