@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/icon.svg" width="96" height="96" alt="Sloprustgram">
+<img src="assets/icon.png" width="96" height="96" alt="Sloprustgram">
 
 # Sloprustgram
 
