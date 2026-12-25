@@ -590,12 +590,12 @@ impl CustomEmojiRenderer {
         match &self.emoji.get(document_id)?.loaded {
             LoadedEmoji::Lottie {
                 frame_count, fps, ..
-            } => (*frame_count > 1).then(|| *frame_count as f64 / fps),
+            } => (*frame_count > 1).then_some(*frame_count as f64 / fps),
             LoadedEmoji::Webm {
                 frames,
                 total_duration_ms,
                 ..
-            } => (frames.len() > 1).then(|| *total_duration_ms as f64 / 1000.0),
+            } => (frames.len() > 1).then_some(*total_duration_ms as f64 / 1000.0),
             LoadedEmoji::Static { .. } => None,
         }
     }
